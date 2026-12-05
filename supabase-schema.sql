@@ -87,3 +87,36 @@ begin
     alter publication supabase_realtime add table public.lots;
   end if;
 end $$;
+
+-- Administrator allowlist and management permissions (applied to live project).
+alter table public.lots add column if not exists image_url text;
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+create table if not exists private.admin_emails(email text primary key check(email=lower(trim(email))),created_at timestamptz not null default now());
+alter table private.admin_emails enable row level security;
+revoke all on private.admin_emails from public,anon,authenticated;
+create or replace function public.is_auction_admin() returns boolean language sql stable security definer set search_path='' as $$
+ select exists(select 1 from private.admin_emails a where a.email=lower(coalesce(auth.jwt()->>'email','')));
+$$;
+revoke all on function public.is_auction_admin() from public,anon;
+grant execute on function public.is_auction_admin() to authenticated;
+grant insert,update,delete on public.lots to authenticated;
+grant usage,select on sequence public.lots_id_seq to authenticated;
+drop policy if exists "Admins can insert lots" on public.lots;
+create policy "Admins can insert lots" on public.lots for insert to authenticated with check(public.is_auction_admin());
+drop policy if exists "Admins can update lots" on public.lots;
+create policy "Admins can update lots" on public.lots for update to authenticated using(public.is_auction_admin()) with check(public.is_auction_admin());
+drop policy if exists "Admins can delete lots" on public.lots;
+create policy "Admins can delete lots" on public.lots for delete to authenticated using(public.is_auction_admin());
+drop policy if exists "Admins can read bids" on public.bids;
+create policy "Admins can read bids" on public.bids for select to authenticated using(public.is_auction_admin());
+grant select on public.bids to authenticated;
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('lot-images','lot-images',true,5242880,array['image/jpeg','image/png','image/webp']) on conflict(id) do update set public=true,file_size_limit=5242880,allowed_mime_types=array['image/jpeg','image/png','image/webp'];
+drop policy if exists "Public can view lot photos" on storage.objects;
+create policy "Public can view lot photos" on storage.objects for select to anon,authenticated using(bucket_id='lot-images');
+drop policy if exists "Admins upload lot photos" on storage.objects;
+create policy "Admins upload lot photos" on storage.objects for insert to authenticated with check(bucket_id='lot-images' and public.is_auction_admin());
+drop policy if exists "Admins update lot photos" on storage.objects;
+create policy "Admins update lot photos" on storage.objects for update to authenticated using(bucket_id='lot-images' and public.is_auction_admin()) with check(bucket_id='lot-images' and public.is_auction_admin());
+drop policy if exists "Admins delete lot photos" on storage.objects;
+create policy "Admins delete lot photos" on storage.objects for delete to authenticated using(bucket_id='lot-images' and public.is_auction_admin());

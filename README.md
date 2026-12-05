@@ -29,3 +29,6 @@ Os lances são aceitos pela função `place_bid`, que bloqueia a linha do lote, 
 
 ## Segurança e limitações
 Esta versão não processa pagamentos. A organização deve confirmar os lances e combinar pagamento/retirada fora do site. O endpoint público aceita lances sem login, como um leilão aberto; para reduzir spam, adicione CAPTCHA/rate limiting antes de ampla divulgação. O telefone é dado pessoal e deve ser acessado apenas pela organização autorizada. O sistema atual não tem painel administrativo de login; lotes são cadastrados pelo Supabase Dashboard.
+
+
+Deployment check: latest commit triggers GitHub Pages workflow. Set repository Settings → Pages → Source to GitHub Actions to publish.

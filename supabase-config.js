@@ -1,4 +1,4 @@
-// URL e chave pública (anon/publishable) do Supabase: Settings → API.
- // A chave pública pode estar no front-end; nunca use service_role aqui.
-window.SUPABASE_URL = "COLE_A_URL_DO_SEU_PROJETO";
-window.SUPABASE_ANON_KEY = "COLE_A_CHAVE_PUBLICA_DO_SUPABASE";
+// Supabase project connection. This is the public publishable key; safe for browser use with RLS enabled.
+// Never add a service_role or secret key to this file.
+window.SUPABASE_URL = "https://pkdhufbeuzfppryggcno.supabase.co";
+window.SUPABASE_ANON_KEY = "sb_publishable_fXKwYvMefwzRBfSFZlMfIw_pYF9fH6_";

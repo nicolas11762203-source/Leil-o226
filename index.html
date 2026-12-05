@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#681b27">
+<title>Leilão de São Sebastião</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="#"><span class="seal">✦</span><span>LEILÃO<small>DE SÃO SEBASTIÃO</small></span></a><a class="toplink" href="#lotes">Ver lotes ↓</a></header>
+<main>
+<section class="hero">
+<div class="hero-copy"><p class="eyebrow">COMUNIDADE • SOLIDARIEDADE • FÉ</p><h1>Um lance de cada vez,<br><em>uma comunidade mais forte.</em></h1><p>Participe do nosso leilão comunitário. Escolha um lote, dê seu lance e ajude nossa comunidade.</p><a class="btn gold" href="#lotes">Participar do leilão</a></div>
+<div class="hero-art"><div class="round"><span>✦</span><strong>São<br>Sebastião</strong><small>LEILÃO BENEFICENTE</small></div></div>
+</section>
+<section class="intro"><div><p class="eyebrow">NOSSO PROPÓSITO</p><h2>Mais que um leilão,<br>um gesto de união.</h2></div><p>Todos os lances ajudam a fortalecer as ações da nossa comunidade. Agradecemos a cada pessoa que participa, doa e compartilha.</p></section>
+<section id="lotes" class="lots-section"><div class="section-head"><div><p class="eyebrow">OPORTUNIDADES</p><h2>Lotes disponíveis</h2></div><div class="filters"><input id="search" type="search" placeholder="Buscar lote..."><select id="status"><option value="all">Todos os lotes</option><option value="open">Em andamento</option><option value="closed">Encerrados</option></select></div></div><div id="lots" class="lots"></div><p id="empty" class="empty" hidden>Nenhum lote encontrado.</p></section>
+<section class="how"><p class="eyebrow">COMO PARTICIPAR</p><h2>É simples fazer parte.</h2><div class="steps"><article><b>01</b><h3>Escolha</h3><p>Encontre o lote que chamou sua atenção.</p></article><article><b>02</b><h3>Dê seu lance</h3><p>Informe seu nome e o valor do lance.</p></article><article><b>03</b><h3>Ajude</h3><p>Acompanhe o resultado e contribua com a comunidade.</p></article></div></section>
+<section class="contact"><div><p class="eyebrow">DÚVIDAS?</p><h2>Estamos aqui para ajudar.</h2><p>Fale com a organização para saber mais sobre os lotes e as regras do leilão.</p></div><a class="btn outline" href="https://wa.me/" target="_blank" rel="noopener">Falar com a organização ↗</a></section>
+</main><footer><span>✦ Leilão de São Sebastião</span><small>Feito com carinho para nossa comunidade.</small></footer>
+<div id="bid-modal" class="modal" aria-hidden="true"><div class="modal-card"><button class="close" data-close aria-label="Fechar">×</button><p class="eyebrow">PARTICIPAR DO LEILÃO</p><h2 id="bid-title">Dar um lance</h2><p id="bid-info" class="muted"></p><form id="bid-form"><label>Seu nome<input id="bid-name" required maxlength="80" placeholder="Nome completo"></label><label>Valor do lance (R$)<input id="bid-value" type="number" required min="1" step="0.01"></label><button class="btn gold" type="submit">Enviar lance</button><p class="tiny">Demonstração: os lances ficam salvos apenas neste navegador.</p></form></div></div>
+<script src="app.js"></script>
+</body></html>

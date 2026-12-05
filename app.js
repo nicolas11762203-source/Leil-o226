@@ -1,1 +1,74 @@
-const demoLots=[{id:1,title:"Cesta de produtos",description:"Uma cesta especial preparada com carinho para o nosso leilão.",starting:50,current:50,status:"open",icon:"♧"},{id:2,title:"Peça artesanal",description:"Um belo item artesanal doado para apoiar nossa comunidade.",starting:35,current:35,status:"open",icon:"✦"},{id:3,title:"Kit especial",description:"Um presente especial para você ou para alguém querido.",starting:80,current:80,status:"open",icon:"❖"}];const KEY="sao-sebastiao-auction-v1";let lots;let selected=null;try{lots=JSON.parse(localStorage.getItem(KEY))||demoLots}catch{lots=demoLots}function save(){localStorage.setItem(KEY,JSON.stringify(lots))}function money(n){return Number(n).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}function render(){const q=document.querySelector("#search").value.toLowerCase();const status=document.querySelector("#status").value;const filtered=lots.filter(l=>(l.title+" "+l.description).toLowerCase().includes(q)&&(status==="all"||l.status===status));const root=document.querySelector("#lots");root.innerHTML="";document.querySelector("#empty").hidden=filtered.length>0;filtered.forEach(l=>{const card=document.createElement("article");card.className="lot";card.innerHTML=`<div class="lot-top" aria-hidden="true">${l.icon||"✦"}</div><div class="lot-body"><h3></h3><p></p><div class="lot-meta"><small>Lance atual</small><div class="price">${money(l.current)}</div><small>${l.status==="open"?"Lote em andamento":"Leilão encerrado"}</small><button class="btn" ${l.status!=="open"?"disabled":""} data-bid="${l.id}">${l.status==="open"?"Dar um lance":"Encerrado"}</button></div></div>`;card.querySelector("h3").textContent=l.title;card.querySelector(".lot-body>p").textContent=l.description;root.appendChild(card)});root.querySelectorAll("[data-bid]").forEach(b=>b.addEventListener("click",()=>openBid(Number(b.dataset.bid))))}function openBid(id){selected=lots.find(l=>l.id===id);if(!selected)return;document.querySelector("#bid-title").textContent=selected.title;document.querySelector("#bid-info").textContent="Lance atual: "+money(selected.current)+". Seu lance deve ser maior que esse valor.";const val=document.querySelector("#bid-value");val.min=(selected.current+0.01).toFixed(2);val.value=(selected.current+5).toFixed(2);const modal=document.querySelector("#bid-modal");modal.classList.add("open");modal.setAttribute("aria-hidden","false")}function closeBid(){const m=document.querySelector("#bid-modal");m.classList.remove("open");m.setAttribute("aria-hidden","true")}document.querySelector("#search").addEventListener("input",render);document.querySelector("#status").addEventListener("change",render);document.querySelector("[data-close]").addEventListener("click",closeBid);document.querySelector("#bid-modal").addEventListener("click",e=>{if(e.target.id==="bid-modal")closeBid()});document.addEventListener("keydown",e=>{if(e.key==="Escape")closeBid()});document.querySelector("#bid-form").addEventListener("submit",e=>{e.preventDefault();if(!selected)return;const name=document.querySelector("#bid-name").value.trim();const value=Number(document.querySelector("#bid-value").value);if(!name||!Number.isFinite(value)||value<=selected.current){alert("Informe seu nome e um lance maior que o lance atual.");return}selected.current=value;selected.lastBidder=name;save();render();closeBid();alert("Lance registrado neste navegador. Para participar oficialmente, confirme com a organização.")});render();
+const money=n=>Number(n||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const root=document.querySelector("#lots");
+const empty=document.querySelector("#empty");
+let lots=[];
+let selected=null;
+let supabaseClient=null;
+let connected=false;
+
+function showMessage(message){alert(message)}
+function filteredLots(){
+ const q=document.querySelector("#search").value.trim().toLowerCase();
+ const status=document.querySelector("#status").value;
+ return lots.filter(l=>(String(l.title)+" "+String(l.description)).toLowerCase().includes(q)&&(status==="all"||l.status===status));
+}
+function render(){
+ const data=filteredLots();root.replaceChildren();empty.hidden=data.length>0;
+ data.forEach(l=>{
+  const card=document.createElement("article");card.className="lot";
+  card.innerHTML='<div class="lot-top" aria-hidden="true"></div><div class="lot-body"><h3></h3><p></p><div class="lot-meta"><small>Lance atual</small><div class="price"></div><small class="lot-status"></small><button class="btn lot-bid"></button></div></div>';
+  card.querySelector(".lot-top").textContent=l.icon||"✦";
+  card.querySelector("h3").textContent=l.title;
+  card.querySelector(".lot-body>p").textContent=l.description||"";
+  card.querySelector(".price").textContent=money(l.current_price);
+  const isOpen=l.status==="open"&&(!l.close_at||new Date(l.close_at)>new Date());
+  card.querySelector(".lot-status").textContent=isOpen?"Lote em andamento":"Leilão encerrado";
+  const btn=card.querySelector(".lot-bid");btn.textContent=isOpen?"Dar um lance":"Encerrado";btn.disabled=!isOpen;
+  if(isOpen)btn.addEventListener("click",()=>openBid(l.id));
+  root.appendChild(card);
+ });
+}
+function openBid(id){
+ selected=lots.find(l=>String(l.id)===String(id));if(!selected)return;
+ document.querySelector("#bid-title").textContent=selected.title;
+ document.querySelector("#bid-info").textContent="Lance atual: "+money(selected.current_price)+". Lance mínimo: "+money(Number(selected.current_price)+Number(selected.min_increment||5))+".";
+ const val=document.querySelector("#bid-value");val.min=(Number(selected.current_price)+Number(selected.min_increment||5)).toFixed(2);val.value=val.min;
+ const modal=document.querySelector("#bid-modal");modal.classList.add("open");modal.setAttribute("aria-hidden","false");
+}
+function closeBid(){const m=document.querySelector("#bid-modal");m.classList.remove("open");m.setAttribute("aria-hidden","true")}
+function applyFilters(){render()}
+document.querySelector("#search").addEventListener("input",applyFilters);
+document.querySelector("#status").addEventListener("change",applyFilters);
+document.querySelector("[data-close]").addEventListener("click",closeBid);
+document.querySelector("#bid-modal").addEventListener("click",e=>{if(e.target.id==="bid-modal")closeBid()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeBid()});
+
+async function loadLots(){
+ const {data,error}=await supabaseClient.from("lots").select("id,title,description,starting_price,current_price,min_increment,status,close_at,icon").order("created_at",{ascending:false});
+ if(error)throw error;lots=data||[];render();
+}
+document.querySelector("#bid-form").addEventListener("submit",async e=>{
+ e.preventDefault();if(!selected||!connected)return;
+ const name=document.querySelector("#bid-name").value.trim();
+ const contact=document.querySelector("#bid-contact").value.trim();
+ const amount=Number(document.querySelector("#bid-value").value);
+ const btn=e.submitter;btn.disabled=true;btn.textContent="Enviando...";
+ try{
+  const {data,error}=await supabaseClient.rpc("place_bid",{p_lot_id:selected.id,p_bidder_name:name,p_bidder_contact:contact,p_amount:amount});
+  if(error)throw error;
+  closeBid();await loadLots();
+  showMessage("Lance registrado no leilão! O valor já foi atualizado para todos.");
+ }catch(err){showMessage(err.message||"Não foi possível registrar o lance. Atualize a página e tente novamente.");await loadLots().catch(()=>{})}
+ finally{btn.disabled=false;btn.textContent="Enviar lance"}
+});
+async function init(){
+ if(!window.supabase||!window.SUPABASE_URL||!window.SUPABASE_ANON_KEY||window.SUPABASE_URL.includes("COLE_A_")){
+  root.innerHTML='<p class="empty">O leilão ainda está aguardando a configuração do banco de dados.</p>';empty.hidden=true;return;
+ }
+ supabaseClient=window.supabase.createClient(window.SUPABASE_URL,window.SUPABASE_ANON_KEY);
+ try{
+  await loadLots();connected=true;
+  supabaseClient.channel("public-lots").on("postgres_changes",{event:"*",schema:"public",table:"lots"},()=>loadLots().catch(()=>{})).subscribe();
+ }catch(err){root.innerHTML='<p class="empty">Não foi possível carregar os lotes. Verifique a configuração do banco de dados.</p>';empty.hidden=true;console.error(err)}
+}
+init();

@@ -23,12 +23,13 @@ function filteredLots(){
  const status=document.querySelector("#status").value;
  return lots.filter(l=>(String(l.title)+" "+String(l.description)).toLowerCase().includes(q)&&(status==="all"||l.status===status));
 }
+function renderLotGallery(l,top){const urls=Array.isArray(l.image_urls)&&l.image_urls.length?l.image_urls.slice(0,3):(l.image_url?[l.image_url]:[]);if(!urls.length){top.textContent=l.icon||"✦";return}top.classList.add("has-gallery");let index=0;const img=document.createElement("img");img.src=urls[0];img.alt=l.title+" — foto 1";img.loading="lazy";top.append(img);if(urls.length>1){const prev=document.createElement("button");prev.type="button";prev.className="gallery-nav prev";prev.setAttribute("aria-label","Foto anterior");prev.textContent="‹";const next=document.createElement("button");next.type="button";next.className="gallery-nav next";next.setAttribute("aria-label","Próxima foto");next.textContent="›";const count=document.createElement("span");count.className="gallery-count";count.textContent="1 / "+urls.length;const show=i=>{index=(i+urls.length)%urls.length;img.src=urls[index];img.alt=l.title+" — foto "+(index+1);count.textContent=(index+1)+" / "+urls.length};prev.addEventListener("click",()=>show(index-1));next.addEventListener("click",()=>show(index+1));top.append(prev,next,count)}}
 function render(){
  const data=filteredLots();root.replaceChildren();empty.hidden=data.length>0;
  data.forEach(l=>{
   const card=document.createElement("article");card.className="lot";
   card.innerHTML='<div class="lot-top" aria-hidden="true"></div><div class="lot-body"><h3></h3><p></p><div class="lot-meta"><small>Lance atual</small><div class="price"></div><small class="lot-status"></small><small class="lot-deadline"></small><button class="btn lot-bid"></button></div></div>';
-  const top=card.querySelector(".lot-top");if(l.image_url){const image=document.createElement("img");image.src=l.image_url;image.alt=l.title;image.loading="lazy";top.appendChild(image)}else top.textContent=l.icon||"✦";
+  const top=card.querySelector(".lot-top");renderLotGallery(l,top);
   card.querySelector("h3").textContent=l.title;
   card.querySelector(".lot-body>p").textContent=l.description||"";
   card.querySelector(".price").textContent=money(l.current_price);
@@ -57,7 +58,7 @@ document.querySelector("#bid-modal").addEventListener("click",e=>{if(e.target.id
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeBid()});
 
 async function loadLots(){
- const {data,error}=await supabaseClient.from("lots").select("id,title,description,starting_price,current_price,min_increment,status,close_at,icon,image_url").order("created_at",{ascending:false});
+ const {data,error}=await supabaseClient.from("lots").select("id,title,description,starting_price,current_price,min_increment,status,close_at,icon,image_url,image_urls").order("created_at",{ascending:false});
  if(error)throw error;lots=data||[];render();
 }
 document.querySelector("#bid-form").addEventListener("submit",async e=>{

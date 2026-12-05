@@ -1,19 +1,31 @@
 # Leilão de São Sebastião
 
-Página inicial para divulgar e apresentar lotes do leilão comunitário.
+Frontend conectado ao projeto Supabase `leilao-sao-sebastiao`.
 
-## Arquivos
-- `index.html`: estrutura da página.
-- `style.css`: estilos responsivos.
-- `app.js`: lotes demonstrativos e lances locais.
-- `supabase-config.js`: campos para configuração futura do Supabase.
-- `supabase-schema.sql`: estrutura inicial das tabelas.
-- `.github/workflows/pages.yml`: publicação automática via GitHub Pages.
+## Funcionamento
+- `index.html` e `style.css`: página pública.
+- `app.js`: carrega os lotes do banco, atualiza os valores em tempo real e envia lances pela função RPC `place_bid`.
+- `supabase-config.js`: URL e chave pública do Supabase. A chave é publishable/anon e é destinada ao navegador; não coloque service_role aqui.
+- `supabase-schema.sql`: estrutura do banco e função transacional para lances.
+- `.github/workflows/pages.yml`: publicação automática no GitHub Pages.
 
-## Como publicar
-O workflow publica o conteúdo do repositório no GitHub Pages quando houver um push na branch `main`. Em Settings → Pages, selecione **GitHub Actions** como origem, se ainda não estiver selecionado.
+## Adicionar lotes
+No Supabase Dashboard, abra Table Editor → `lots` → Insert row. Preencha:
+- `title`: nome do lote
+- `description`: descrição
+- `starting_price`: lance inicial
+- `current_price`: igual ao lance inicial
+- `min_increment`: incremento mínimo (ex.: 5)
+- `status`: `open`
+- `icon`: um símbolo opcional
+- `close_at`: horário de encerramento opcional em formato ISO/timestamp
 
-## Importante
-Esta versão é uma demonstração. Os lances ficam salvos somente no navegador de cada pessoa e não são lances oficiais. Para um leilão real, configure o Supabase, autenticação e validação segura dos lances no servidor/RPC. Não deixe a chave service_role no front-end.
+Os lances são aceitos pela função `place_bid`, que bloqueia a linha do lote, confere o valor mínimo, verifica se está aberto e atualiza o preço dentro da mesma transação. O nome e telefone de contato são guardados na tabela privada `bids`; não há política pública de leitura dessa tabela.
 
-O botão de WhatsApp é genérico e deve ser substituído pelo contato oficial da organização.
+## Antes de divulgar
+- Configure GitHub Pages em Settings → Pages → Source: GitHub Actions, se ainda não estiver habilitado.
+- Substitua o link genérico do WhatsApp em `index.html` pelo contato oficial.
+- Teste com um lote real e confirme as regras do leilão, horário e como o vencedor fará o pagamento com a organização.
+
+## Segurança e limitações
+Esta versão não processa pagamentos. A organização deve confirmar os lances e combinar pagamento/retirada fora do site. O endpoint público aceita lances sem login, como um leilão aberto; para reduzir spam, adicione CAPTCHA/rate limiting antes de ampla divulgação. O telefone é dado pessoal e deve ser acessado apenas pela organização autorizada. O sistema atual não tem painel administrativo de login; lotes são cadastrados pelo Supabase Dashboard.

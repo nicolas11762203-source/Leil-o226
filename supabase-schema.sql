@@ -78,4 +78,4 @@ revoke all on function public.place_bid(bigint,text,text,numeric) from public;
 grant execute on function public.place_bid(bigint,text,text,numeric) to anon, authenticated;
 
 -- Realtime updates of lot prices (enable the lots table in Supabase Realtime if needed).
-alter publication supabase_realtime add table public.lots;
+do $\nbegin\n  if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='lots') then\n    alter publication supabase_realtime add table public.lots;\n  end if;\nend $;

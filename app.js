@@ -17,7 +17,7 @@ function render(){
  data.forEach(l=>{
   const card=document.createElement("article");card.className="lot";
   card.innerHTML='<div class="lot-top" aria-hidden="true"></div><div class="lot-body"><h3></h3><p></p><div class="lot-meta"><small>Lance atual</small><div class="price"></div><small class="lot-status"></small><button class="btn lot-bid"></button></div></div>';
-  card.querySelector(".lot-top").textContent=l.icon||"✦";
+  const top=card.querySelector(".lot-top");if(l.image_url){const image=document.createElement("img");image.src=l.image_url;image.alt=l.title;image.loading="lazy";top.appendChild(image)}else top.textContent=l.icon||"✦";
   card.querySelector("h3").textContent=l.title;
   card.querySelector(".lot-body>p").textContent=l.description||"";
   card.querySelector(".price").textContent=money(l.current_price);
@@ -44,7 +44,7 @@ document.querySelector("#bid-modal").addEventListener("click",e=>{if(e.target.id
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeBid()});
 
 async function loadLots(){
- const {data,error}=await supabaseClient.from("lots").select("id,title,description,starting_price,current_price,min_increment,status,close_at,icon").order("created_at",{ascending:false});
+ const {data,error}=await supabaseClient.from("lots").select("id,title,description,starting_price,current_price,min_increment,status,close_at,icon,image_url").order("created_at",{ascending:false});
  if(error)throw error;lots=data||[];render();
 }
 document.querySelector("#bid-form").addEventListener("submit",async e=>{

@@ -5,14 +5,23 @@ function msg(id,s){$(id).textContent=s||""}
 function localDate(value){if(!value)return "";const d=new Date(value);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)}
 function resetForm(){ $("lot-form").reset();$("lot-id").value="";$("increment").value="2";$("form-title").textContent="Cadastrar lote";$("cancel-edit").hidden=true;$("photo-preview").hidden=true;photoFiles=[];currentImageUrls=[];msg("form-message","")}
 async function checkAdmin(){
- const {data:{session}}=await client.auth.getSession();
- if(!session){$("login-panel").hidden=false;$("admin-panel").hidden=true;return}
- const {data,error}=await client.rpc("is_auction_admin");
- if(error||data!==true){await client.auth.signOut();$("login-panel").hidden=false;$("admin-panel").hidden=true;msg("login-message","Esta conta não tem permissão de administrador.");return}
- currentUser=session.user;$("login-panel").hidden=true;$("admin-panel").hidden=false;await loadLots();await loadBids();
+ try{
+  msg("login-message","Verificando acesso...");
+  const sessionResult=await client.auth.getSession();
+  if(sessionResult.error)throw sessionResult.error;
+  const session=sessionResult.data?.session;
+  if(!session){$("login-panel").hidden=false;$("admin-panel").hidden=true;msg("login-message","Sessão não encontrada. Entre com seu e-mail e senha.");return}
+  const adminResult=await client.rpc("is_auction_admin");
+  if(adminResult.error)throw adminResult.error;
+  if(adminResult.data!==true){await client.auth.signOut();$("login-panel").hidden=false;$("admin-panel").hidden=true;msg("login-message","Esta conta não tem permissão de administrador.");return}
+  currentUser=session.user;$("login-panel").hidden=true;$("admin-panel").hidden=false;await loadLots();await loadBids();
+ }catch(err){
+  $("login-panel").hidden=false;$("admin-panel").hidden=true;
+  msg("login-message","Erro ao verificar acesso: "+(err?.message||String(err)));
+ }
 }
 $("signup").addEventListener("click",async()=>{const email=$("email").value.trim();const password=$("password").value;if(!email||password.length<8){msg("login-message","Digite seu e-mail e uma senha com pelo menos 8 caracteres.");return}msg("login-message","Criando conta...");const {error}=await client.auth.signUp({email,password});if(error){msg("login-message",error.message);return}msg("login-message","Conta criada. Confirme o e-mail se o Supabase solicitar; depois entre. Só o e-mail autorizado terá acesso administrativo.")});
-$("login-form").addEventListener("submit",async e=>{e.preventDefault();msg("login-message","Entrando...");const {error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){const detail=error.message||"";msg("login-message",detail==="Invalid login credentials"?"E-mail ou senha incorretos. Confira os dados ou crie o acesso primeiro.":detail==="Email not confirmed"?"Confirme o e-mail pelo link enviado antes de entrar.":detail||"Não foi possível entrar. Tente novamente.");return}await checkAdmin();$("email").value="";$("password").value=""});
+$("login-form").addEventListener("submit",async e=>{e.preventDefault();msg("login-message","Entrando...");try{const result=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(result.error){const detail=result.error.message||"";msg("login-message",detail==="Invalid login credentials"?"E-mail ou senha incorretos. Confira os dados ou crie o acesso primeiro.":detail==="Email not confirmed"?"Confirme o e-mail pelo link enviado antes de entrar.":detail||"Não foi possível entrar. Tente novamente.");return}await checkAdmin();if(!$("admin-panel").hidden){$("email").value="";$("password").value=""}}catch(err){msg("login-message","Erro no login: "+(err?.message||String(err)))}});
 $("logout").addEventListener("click",async()=>{await client.auth.signOut();currentUser=null;$("admin-panel").hidden=true;$("login-panel").hidden=false});
 async function loadLots(){msg("lots-message","Carregando lotes...");const {data,error}=await client.from("lots").select("*").order("created_at",{ascending:false});if(error){msg("lots-message",error.message);return}lots=data||[];renderLots();msg("lots-message",lots.length+" lote(s).")}
 let adminPhotoModal=null;function openAdminPhoto(src,alt){if(!adminPhotoModal){adminPhotoModal=document.createElement("div");adminPhotoModal.className="admin-photo-modal";const close=document.createElement("button");close.type="button";close.className="admin-photo-close";close.setAttribute("aria-label","Fechar imagem");close.textContent="×";const image=document.createElement("img");image.className="admin-photo-large";adminPhotoModal.append(close,image);close.addEventListener("click",()=>adminPhotoModal.classList.remove("open"));adminPhotoModal.addEventListener("click",e=>{if(e.target===adminPhotoModal)adminPhotoModal.classList.remove("open")});document.body.append(adminPhotoModal)}const image=adminPhotoModal.querySelector("img");image.src=src;image.alt=alt||"Foto ampliada do lote";adminPhotoModal.classList.add("open")}

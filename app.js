@@ -31,11 +31,13 @@ function render(){
  const data=filteredLots();root.replaceChildren();empty.hidden=data.length>0;
  data.forEach(l=>{
   const card=document.createElement("article");card.className="lot";
-  card.innerHTML='<div class="lot-top" aria-hidden="true"></div><div class="lot-body"><h3></h3><p></p><div class="lot-meta"><small>Lance atual</small><div class="price"></div><small class="lot-status"></small><small class="lot-deadline"></small><button class="btn lot-bid"></button></div></div>';
+  card.innerHTML='<div class="lot-top" aria-hidden="true"></div><div class="lot-body"><h3></h3><p></p><div class="lot-meta"><small>Lance atual</small><div class="price"></div><small class="lot-status"></small><div class="latest-bid"></div><small class="lot-deadline"></small><button class="btn lot-bid"></button></div></div>';
   const top=card.querySelector(".lot-top");renderLotGallery(l,top);
   card.querySelector("h3").textContent=l.title;
   card.querySelector(".lot-body>p").textContent=l.description||"";
   card.querySelector(".price").textContent=money(l.current_price);
+  const latest=card.querySelector(".latest-bid");
+  if(l.latest_bid){latest.textContent="Último lance: "+l.latest_bid.bidder_name+" — "+money(l.latest_bid.amount);latest.hidden=false}else{latest.textContent="Ainda não há lances";latest.hidden=false}
   const isOpen=l.status==="open"&&(!l.close_at||new Date(l.close_at)>new Date());
   card.querySelector(".lot-status").textContent=isOpen?"Lote em andamento":"Leilão encerrado";
   const deadline=card.querySelector(".lot-deadline");if(l.close_at){deadline.dataset.closeAt=l.close_at;deadline.textContent="Encerramento: "+new Date(l.close_at).toLocaleString("pt-BR")}else deadline.textContent="Sem horário de encerramento definido";
@@ -62,11 +64,18 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeBid();closePho
 
 async function loadLots(){
  const {data,error}=await supabaseClient.from("lots").select("id,title,description,starting_price,current_price,min_increment,status,close_at,icon,image_url,image_urls").order("created_at",{ascending:false});
- if(error)throw error;lots=data||[];render();
+ if(error)throw error;
+ lots=data||[];
+ await Promise.all(lots.map(async lot=>{
+  const result=await supabaseClient.rpc("latest_bid_public",{p_lot_id:lot.id});
+  lot.latest_bid=!result.error&&Array.isArray(result.data)&&result.data.length?result.data[0]:null;
+ }));
+ render();
 }
 document.querySelector("#bid-form").addEventListener("submit",async e=>{
  e.preventDefault();if(!selected||!connected)return;
- const name=document.querySelector("#bid-name").value.trim();
+ const name=document.querySelector("#bid-name").value.trim().replace(/\s+/g," ");
+ if(name.split(" ").filter(Boolean).length<2){showMessage("Digite seu nome completo, incluindo sobrenome.");document.querySelector("#bid-name").focus();return}
  const contact=document.querySelector("#bid-contact").value.trim();
  const amount=Number(document.querySelector("#bid-value").value);
  const btn=e.submitter;btn.disabled=true;btn.textContent="Enviando...";

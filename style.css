@@ -7,6 +7,7 @@
 /* Abrir foto do lote em tamanho ampliado */
 .lot-top.has-gallery>.lot-gallery-photo{cursor:zoom-in}.photo-lightbox{position:fixed;inset:0;z-index:10000;display:none;align-items:center;justify-content:center;padding:56px 18px 42px;background:rgba(10,7,7,.94);box-sizing:border-box}.photo-lightbox.open{display:flex}.photo-lightbox-image{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;cursor:default}.photo-lightbox-close{position:absolute;top:12px;right:16px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:34px;line-height:1;cursor:pointer}.photo-lightbox-hint{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:#fff;font-size:12px;opacity:.8}body.photo-lightbox-active{overflow:hidden}
 
-/* Fundo de São Sebastião removido; mantém o fundo bordô original */
-.hero{background:var(--wine)}
-.hero::before{display:none!important}
+
+/* São Sebastião no fundo da página inicial */
+.hero{position:relative;background:linear-gradient(90deg,rgba(104,27,39,.99) 0%,rgba(104,27,39,.97) 34%,rgba(104,27,39,.78) 58%,rgba(104,27,39,.35) 100%),url("https://pkdhufbeuzfppryggcno.supabase.co/storage/v1/object/public/lot-images/1796556788744-5783b509-3fdf-4af5-a0e6-bdff1bb220c8.png") right center/auto 100% no-repeat,var(--wine);}
+@media(max-width:800px){.hero{background:linear-gradient(180deg,rgba(104,27,39,.88) 0%,rgba(104,27,39,.76) 48%,rgba(104,27,39,.42) 100%),url("https://pkdhufbeuzfppryggcno.supabase.co/storage/v1/object/public/lot-images/1796556788744-5783b509-3fdf-4af5-a0e6-bdff1bb220c8.png") right center/auto 100% no-repeat,var(--wine);}}

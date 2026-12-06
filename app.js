@@ -10,12 +10,17 @@ function showMessage(message){alert(message)}
 function updateCountdowns(){
  const now=Date.now();
  document.querySelectorAll(".lot-deadline[data-close-at]").forEach(el=>{
-  const end=new Date(el.dataset.closeAt).getTime();
+  const closeAt=el.dataset.closeAt;const end=new Date(closeAt).getTime();
   if(!Number.isFinite(end)){el.textContent="Horário de encerramento inválido";return}
-  const remaining=end-now;
-  if(remaining<=0){el.textContent="Prazo encerrado";const card=el.closest(".lot");if(card){card.querySelector(".lot-status").textContent="Leilão encerrado";const btn=card.querySelector(".lot-bid");btn.textContent="Encerrado";btn.disabled=true}return}
+  if(el.dataset.announcedEnd!==closeAt){el.dataset.announcedEnd=closeAt;el.dataset.announcedStage="";el.dataset.closeRequested=""}
+  const remaining=end-now;const card=el.closest(".lot");
+  if(remaining<=0){el.textContent="Dou-lhe três! Lote encerrado.";if(card){card.querySelector(".lot-status").textContent="Leilão encerrado";const btn=card.querySelector(".lot-bid");btn.textContent="Encerrado";btn.disabled=true}
+   if(el.dataset.closeRequested!==closeAt&&supabaseClient){el.dataset.closeRequested=closeAt;supabaseClient.rpc("close_expired_lot",{p_lot_id:Number(el.dataset.lotId)}).then(({error})=>{if(!error)loadLots().catch(()=>{})}).catch(()=>{})}return}
   const total=Math.floor(remaining/1000),days=Math.floor(total/86400),hours=Math.floor(total%86400/3600),minutes=Math.floor(total%3600/60),seconds=total%60;
-  el.textContent="Encerra em: "+(days?days+"d ":"")+String(hours).padStart(2,"0")+":"+String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0");
+  const clock=(days?days+"d ":"")+String(hours).padStart(2,"0")+":"+String(minutes).padStart(2,"0")+":"+String(seconds).padStart(2,"0");
+  if(total<=20&&total>10){el.dataset.announcedStage="1";el.textContent="Dou-lhe uma! • "+clock}
+  else if(total<=10){el.dataset.announcedStage="2";el.textContent="Dou-lhe duas! • "+clock}
+  else{el.dataset.announcedStage="";el.textContent="Encerra em: "+clock}
  });
 }
 function filteredLots(){
@@ -40,7 +45,7 @@ function render(){
   if(l.latest_bid){latest.textContent="Último lance: "+l.latest_bid.bidder_name+" — "+money(l.latest_bid.amount);latest.hidden=false}else{latest.textContent="Ainda não há lances";latest.hidden=false}
   const isOpen=l.status==="open"&&(!l.close_at||new Date(l.close_at)>new Date());
   card.querySelector(".lot-status").textContent=isOpen?"Lote em andamento":"Leilão encerrado";
-  const deadline=card.querySelector(".lot-deadline");if(l.close_at){deadline.dataset.closeAt=l.close_at;deadline.textContent="Encerramento: "+new Date(l.close_at).toLocaleString("pt-BR")}else deadline.textContent="Sem horário de encerramento definido";
+  const deadline=card.querySelector(".lot-deadline");if(l.close_at){deadline.dataset.closeAt=l.close_at;deadline.dataset.lotId=l.id;deadline.textContent="Encerramento: "+new Date(l.close_at).toLocaleString("pt-BR")}else deadline.textContent="Sem horário de encerramento definido";
   const btn=card.querySelector(".lot-bid");btn.textContent=isOpen?"Dar um lance":"Encerrado";btn.disabled=!isOpen;
   if(isOpen)btn.addEventListener("click",()=>openBid(l.id));
   root.appendChild(card);

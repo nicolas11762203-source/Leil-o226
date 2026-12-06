@@ -11,3 +11,5 @@
 /* São Sebastião no fundo da página inicial */
 .hero{position:relative;background:linear-gradient(90deg,rgba(104,27,39,.99) 0%,rgba(104,27,39,.97) 34%,rgba(104,27,39,.78) 58%,rgba(104,27,39,.35) 100%),url("https://pkdhufbeuzfppryggcno.supabase.co/storage/v1/object/public/lot-images/1796556788744-5783b509-3fdf-4af5-a0e6-bdff1bb220c8.png") right center/auto 100% no-repeat,var(--wine);}
 @media(max-width:800px){.hero{background:linear-gradient(180deg,rgba(104,27,39,.88) 0%,rgba(104,27,39,.76) 48%,rgba(104,27,39,.42) 100%),url("https://pkdhufbeuzfppryggcno.supabase.co/storage/v1/object/public/lot-images/1796556788744-5783b509-3fdf-4af5-a0e6-bdff1bb220c8.png") right center/auto 100% no-repeat,var(--wine);}}
+
+.latest-bid{margin:10px 0 14px;padding:10px 12px;background:#f7f0e6;border-left:3px solid var(--gold);border-radius:2px;color:#5d2730;font-size:13px;font-weight:700;line-height:1.45}.latest-bid[hidden]{display:none}

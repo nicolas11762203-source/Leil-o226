@@ -89,7 +89,7 @@ document.querySelector("#bid-form").addEventListener("submit",async e=>{
   const {data,error}=await supabaseClient.rpc("place_bid",{p_lot_id:selected.id,p_bidder_name:name,p_bidder_contact:contact,p_amount:amount});
   if(error)throw error;
   closeBid();await loadLots();
-  showMessage("Lance registrado no leilão! O valor já foi atualizado para todos.");
+  // Lance registrado: o lote já foi atualizado sem exibir alerta.
  }catch(err){showMessage(err.message||"Não foi possível registrar o lance. Atualize a página e tente novamente.");await loadLots().catch(()=>{})}
  finally{btn.disabled=false;btn.textContent="Enviar lance"}
 });

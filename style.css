@@ -13,3 +13,5 @@
 @media(max-width:800px){.hero{background:linear-gradient(180deg,rgba(104,27,39,.88) 0%,rgba(104,27,39,.76) 48%,rgba(104,27,39,.42) 100%),url("https://pkdhufbeuzfppryggcno.supabase.co/storage/v1/object/public/lot-images/1796556788744-5783b509-3fdf-4af5-a0e6-bdff1bb220c8.png") right center/auto 100% no-repeat,var(--wine);}}
 
 .latest-bid{margin:10px 0 14px;padding:10px 12px;background:#f7f0e6;border-left:3px solid var(--gold);border-radius:2px;color:#5d2730;font-size:13px;font-weight:700;line-height:1.45}.latest-bid[hidden]{display:none}
+
+.photo-lightbox-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:48px;height:58px;border:0;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;font-size:42px;line-height:1;display:grid;place-items:center;cursor:pointer}.photo-lightbox-nav.prev{left:12px}.photo-lightbox-nav.next{right:12px}.photo-lightbox-count{position:absolute;top:18px;left:50%;transform:translateX(-50%);color:#fff;background:rgba(0,0,0,.4);padding:6px 12px;border-radius:20px;font-size:14px;font-weight:700}.photo-lightbox-nav[hidden],.photo-lightbox-count[hidden]{display:none}
